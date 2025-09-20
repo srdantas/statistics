@@ -1,5 +1,4 @@
 # Jupyter Notebook
-*.ipynb
 .ipynb_checkpoints/
 
 # Python
