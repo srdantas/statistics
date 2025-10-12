@@ -11,23 +11,25 @@ Dados Brutos
     ↓
 1. PREPARAÇÃO E EXPLORAÇÃO
     ↓
-2. CORRELAÇÕES (entender relações individuais)
+2. VARIÁVEIS CATEGÓRICAS (transformar em dummies)
     ↓
-3. MODELO INICIAL (todas as variáveis)
+3. CORRELAÇÕES (entender relações individuais)
     ↓
-4. MULTICOLINEARIDADE (problemas entre Xs)
+4. MODELO INICIAL (todas as variáveis)
     ↓
-5. SELEÇÃO DE VARIÁVEIS (simplificar modelo)
+5. MULTICOLINEARIDADE (problemas entre Xs)
     ↓
-6. MELHORIAS (interações, polinômios, transformações)
+6. SELEÇÃO DE VARIÁVEIS (simplificar modelo)
     ↓
-7. MODELO FINAL (escolhido e interpretado)
+7. MELHORIAS (interações, polinômios, transformações)
     ↓
-8. DIAGNÓSTICO (verificar pressupostos)
+8. MODELO FINAL (escolhido e interpretado)
     ↓
-9. INFLUENTES (observações problemáticas)
+9. DIAGNÓSTICO (verificar pressupostos)
     ↓
-10. PREDIÇÃO (usar o modelo)
+10. INFLUENTES (observações problemáticas)
+    ↓
+11. PREDIÇÃO (usar o modelo)
 ```
 
 ---
@@ -97,11 +99,152 @@ Dados Brutos
 
 ---
 
-## 3. ANÁLISE DE CORRELAÇÃO LINEAR
+## 3. TRATAMENTO DE VARIÁVEIS CATEGÓRICAS
+
+> 📓 **Referência**: `categorical_linear_regression.ipynb` - codificação dummy e interpretação
+
+### 3.1 Por Que Fazer ANTES das Correlações?
+
+**Motivo:**
+- Variáveis categóricas não podem ser usadas diretamente em regressão linear
+- Precisam ser transformadas em variáveis dummy (0 ou 1) **antes** de qualquer análise quantitativa
+- As dummies participarão de todas as etapas seguintes (correlação, modelo, seleção, etc.)
+
+### 3.2 Identificação de Variáveis Categóricas
+
+**O que fazer:**
+- Verificar tipos de dados: `df.dtypes`
+- Identificar colunas com valores qualitativos (texto, categorias)
+- Contar número de categorias únicas: `df['variavel'].nunique()`
+- Listar categorias: `df['variavel'].value_counts()`
+
+**Por quê:**
+- Saber quantas categorias existem (k) define quantas dummies criar (k-1)
+- Categorias muito raras podem precisar ser agrupadas
+- Entender distribuição entre categorias
+
+**Exemplo:**
+- Variável: "Região" com categorias ["Norte", "Sul", "Leste", "Oeste"]
+- 4 categorias → criar 3 variáveis dummy
+
+### 3.3 Escolha da Categoria de Referência
+
+**O que fazer:**
+- Escolher uma categoria como **referência** (baseline)
+- Esta categoria não terá dummy (representada por zeros em todas as outras)
+- Critérios para escolha:
+  - Categoria mais frequente
+  - Categoria de controle/padrão no contexto
+  - Facilidade de interpretação
+
+**Por quê:**
+- **Evitar multicolinearidade perfeita** (trap das dummies)
+- Se criar k dummies para k categorias → modelo não converge
+- **Regra k-1**: Para k categorias, criar apenas k-1 dummies
+
+**Exemplo:**
+- "Região" com ["Norte", "Sul", "Leste", "Oeste"]
+- Escolher "Norte" como referência
+- Criar dummies: `dummy_Sul`, `dummy_Leste`, `dummy_Oeste`
+- "Norte" é representado por: Sul=0, Leste=0, Oeste=0
+
+### 3.4 Criação de Variáveis Dummy
+
+**O que fazer:**
+- **Opção 1 (manual)**: Usar `np.where()` ou `pd.get_dummies(drop_first=True)`
+- **Opção 2 (pandas)**: `pd.get_dummies(df, columns=['variavel'], drop_first=True)`
+- Nomear dummies de forma clara: `Regiao_Sul`, `Regiao_Leste`, etc.
+- Verificar se dummies foram criadas corretamente
+
+**Por quê:**
+- `drop_first=True` automaticamente remove primeira categoria (referência)
+- Nomes claros facilitam interpretação dos coeficientes
+- Verificação evita erros na modelagem
+
+**Cuidado:**
+- **NÃO usar Label Encoding** (transformar em 1, 2, 3, 4) - isso assume ordem!
+- Categorias são nominais (sem ordem), não ordinais
+
+### 3.5 Interpretação dos Coeficientes das Dummies
+
+**Como interpretar:**
+- **Coeficiente de dummy = diferença em relação à categoria de referência**
+
+**Exemplo:**
+- Modelo: `Y = 100 + 15*dummy_Sul + 8*dummy_Leste - 5*dummy_Oeste`
+- Referência: Norte
+
+**Interpretação:**
+- **Norte** (referência): Y médio = 100
+- **Sul**: Y médio = 100 + 15 = 115 (15 unidades **maior** que Norte)
+- **Leste**: Y médio = 100 + 8 = 108 (8 unidades maior que Norte)
+- **Oeste**: Y médio = 100 - 5 = 95 (5 unidades **menor** que Norte)
+
+**Por quê:**
+- Facilita comparações entre categorias
+- Mostra efeito marginal de cada categoria vs. baseline
+
+### 3.6 Teste de Significância Global da Categórica
+
+**O que fazer:**
+- Testar H₀: "todas as dummies da variável categórica são zero juntas"
+- Usar **teste F parcial** comparando:
+  - Modelo COM todas as dummies da variável
+  - Modelo SEM nenhuma dummy da variável
+
+**Por quê:**
+- Uma dummy individual pode não ser significativa
+- Mas a variável categórica como um todo pode ser importante
+- **Testar em conjunto é essencial**
+
+**Interpretação:**
+- P-valor < 0.05 → a variável categórica é importante para o modelo
+- P-valor > 0.05 → pode remover TODAS as dummies dessa variável
+
+### 3.7 Visualização por Categoria
+
+**O que fazer:**
+- Boxplots de Y por categoria
+- Gráficos de dispersão coloridos por categoria
+- Tabela de médias de Y por categoria
+
+**Por quê:**
+- Visualizar diferenças entre categorias antes da modelagem
+- Identificar outliers específicos de certas categorias
+- Validar se faz sentido incluir a categórica no modelo
+
+### 3.8 Interações entre Categórica e Contínuas
+
+**Quando considerar (será explorado na etapa 8):**
+- Se o efeito de uma variável contínua **muda** conforme a categoria
+- Exemplo: "efeito de temperatura sobre vendas é diferente por região"
+
+**Como:**
+- Criar termos de interação: `dummy_Sul * Temperatura`
+- Será testado na seção de melhorias do modelo
+
+**Por quê fazer depois:**
+- Primeiro validar efeito principal da categórica
+- Depois explorar se há efeitos diferenciados por categoria
+
+### 3.9 Checklist de Variáveis Categóricas
+
+Antes de prosseguir para correlações, verificar:
+- [ ] Todas categóricas identificadas
+- [ ] Dummies criadas (regra k-1 aplicada)
+- [ ] Categoria de referência escolhida e documentada
+- [ ] Nomes das dummies são claros
+- [ ] Não existe dummy trap (todas dummies + intercept)
+- [ ] Visualizações mostram diferenças entre categorias
+- [ ] Dataset atualizado com dummies (remover coluna original categórica)
+
+---
+
+## 4. ANÁLISE DE CORRELAÇÃO LINEAR
 
 > 📓 **Referência**: `simple_linear_regression.ipynb` - seção "Escolha das variáveis explicativas"
 
-### 3.1 Matriz de Correlação de Pearson
+### 4.1 Matriz de Correlação de Pearson
 **O que fazer:**
 - Calcular correlação entre Y e cada X
 - Calcular correlação entre todos os pares de variáveis (matriz completa)
@@ -112,7 +255,7 @@ Dados Brutos
 - Ver se existem correlações altas entre Xs (alerta de multicolinearidade)
 - **Este é o requisito (b) do roteiro**
 
-### 3.2 Testes de Significância das Correlações
+### 4.2 Testes de Significância das Correlações
 **O que fazer:**
 - Testar se cada correlação é significativamente diferente de zero (teste t)
 - Analisar p-valores
@@ -121,7 +264,7 @@ Dados Brutos
 - Uma correlação pode ser numericamente alta por acaso
 - P-valor < 0.05 indica que há evidência de correlação real na população
 
-### 3.3 Visualização e Interpretação
+### 4.3 Visualização e Interpretação
 **O que fazer:**
 - Ordenar variáveis por força de correlação com Y
 - Destacar as mais promissoras
@@ -177,11 +320,11 @@ Dados Brutos
 
 ---
 
-## 5. ANÁLISE DE MULTICOLINEARIDADE
+## 6. ANÁLISE DE MULTICOLINEARIDADE
 
 > 📓 **Referência**: `multicollinearity.ipynb` - cálculo e interpretação de VIF
 
-### 5.1 Cálculo do VIF (Variance Inflation Factor)
+### 6.1 Cálculo do VIF (Variance Inflation Factor)
 **O que fazer:**
 - Calcular VIF para cada variável explicativa
 - Identificar variáveis com VIF > 10 (ou > 5 em critérios mais rigorosos)
@@ -192,7 +335,7 @@ Dados Brutos
 - **Precisa ser resolvido ANTES de continuar**
 - VIF alto indica que uma variável é "explicada" pelas outras
 
-### 5.2 Interpretação e Decisões
+### 6.2 Interpretação e Decisões
 **O que fazer:**
 - Identificar quais variáveis têm VIF problemático
 - Analisar o contexto prático: faz sentido remover alguma?
@@ -201,7 +344,7 @@ Dados Brutos
 - Nem sempre é óbvio qual variável remover
 - Considerar: relevância teórica, facilidade de medição, VIF
 
-### 5.3 Remoção de Variáveis (se necessário)
+### 6.3 Remoção de Variáveis (se necessário)
 **O que fazer:**
 - Remover variável com maior VIF
 - Recalcular VIF das restantes
@@ -213,11 +356,11 @@ Dados Brutos
 
 ---
 
-## 6. SELEÇÃO DE VARIÁVEIS
+## 7. SELEÇÃO DE VARIÁVEIS
 
 > 📓 **Referência**: `model_selection.ipynb` - métodos stepwise, forward, backward e comparação de modelos
 
-### 6.1 Método de Seleção
+### 7.1 Método de Seleção
 **O que fazer:**
 - Escolher método: Stepwise, Forward, Backward, ou Best Subset
 - Aplicar o método escolhido
@@ -231,7 +374,7 @@ Dados Brutos
 - **Forward**: adiciona variáveis mais significativas uma a uma
 - **Stepwise**: combinação de forward e backward
 
-### 6.2 Comparação de Modelos
+### 7.2 Comparação de Modelos
 **O que fazer:**
 - Comparar modelos candidatos usando:
   - AIC (Akaike Information Criterion) - menor é melhor
@@ -244,7 +387,7 @@ Dados Brutos
 - AIC/BIC penalizam complexidade (favorecem parcimônia)
 - **Queremos o melhor equilíbrio entre ajuste e simplicidade**
 
-### 6.3 Escolha do Modelo Reduzido
+### 7.3 Escolha do Modelo Reduzido
 **O que fazer:**
 - Selecionar modelo com melhor desempenho nos critérios
 - Validar que todos os coeficientes são significativos (p < 0.05)
@@ -256,11 +399,11 @@ Dados Brutos
 
 ---
 
-## 7. TESTE DE FALTA DE AJUSTE
+## 8. TESTE DE FALTA DE AJUSTE
 
 > 📓 **Referência**: `lack_of_fit_test.ipynb` - teste F para falta de ajuste com decomposição de erro puro
 
-### 7.1 Verificar Existência de Réplicas
+### 8.1 Verificar Existência de Réplicas
 **O que fazer:**
 - Verificar se existem observações com os mesmos valores de Xs mas Ys diferentes
 - Contar quantos grupos de réplicas existem
@@ -269,7 +412,7 @@ Dados Brutos
 - **O teste de falta de ajuste SÓ pode ser feito com réplicas**
 - Réplicas permitem separar: erro aleatório puro vs. erro por modelo inadequado
 
-### 7.2 Decomposição do Erro
+### 8.2 Decomposição do Erro
 **O que fazer:**
 - Decompor Soma de Quadrados dos Resíduos em:
   - **Erro Puro**: variabilidade dentro de réplicas (aleatória)
@@ -279,7 +422,7 @@ Dados Brutos
 - Erro puro é inevitável (variabilidade natural)
 - Falta de ajuste indica que o modelo não captura o padrão real
 
-### 7.3 Teste F para Falta de Ajuste
+### 8.3 Teste F para Falta de Ajuste
 **O que fazer:**
 - Calcular estatística F: (QM_falta_ajuste / QM_erro_puro)
 - Analisar p-valor
@@ -292,14 +435,14 @@ Dados Brutos
 
 ---
 
-## 8. TERMOS ADICIONAIS (Melhorias do Modelo)
+## 9. TERMOS ADICIONAIS (Melhorias do Modelo)
 
 > 📓 **Referências**:
 > - Interações: `interaction_between_variables.ipynb`
 > - Polinômios: `polynomial_regression.ipynb`
 > - Transformações: `transformations.ipynb`
 
-### 8.1 Investigação de Interações
+### 9.1 Investigação de Interações
 
 > 📓 `interaction_between_variables.ipynb` - modelos aditivos vs. multiplicativos
 **O que fazer:**
@@ -317,7 +460,7 @@ Dados Brutos
 - **Teste F compara modelo aditivo vs. multiplicativo**
 - **Este é o requisito (d) do roteiro**
 
-### 8.2 Investigação de Termos Polinomiais
+### 9.2 Investigação de Termos Polinomiais
 
 > 📓 `polynomial_regression.ipynb` - seleção de ordem polinomial e ponto ótimo
 
@@ -336,7 +479,7 @@ Dados Brutos
 - **Cuidado**: ordem muito alta causa overfitting
 - **Este é o requisito (d) do roteiro**
 
-### 8.3 Transformações de Variáveis
+### 9.3 Transformações de Variáveis
 
 > 📓 `transformations.ipynb` - Box-Cox e modelos intrinsecamente lineares
 
@@ -357,11 +500,11 @@ Dados Brutos
 
 ---
 
-## 9. MODELO FINAL
+## 10. MODELO FINAL
 
 > 📓 **Referência**: `multiple_linear_regression.ipynb` - interpretação de coeficientes e R²
 
-### 9.1 Definição do Modelo Final
+### 10.1 Definição do Modelo Final
 **O que fazer:**
 - Escolher o modelo após todas as etapas anteriores
 - Escrever a equação completa do modelo
@@ -370,7 +513,7 @@ Dados Brutos
 - Este é o modelo que será reportado no trabalho
 - Deve incluir: variáveis selecionadas + transformações + interações/polinômios (se significativos)
 
-### 9.2 Estimativas dos Coeficientes
+### 10.2 Estimativas dos Coeficientes
 **O que fazer:**
 - Reportar todos os coeficientes β com seus valores
 - Calcular intervalos de confiança 95% para cada β
@@ -380,7 +523,7 @@ Dados Brutos
 - Se IC não inclui zero, coeficiente é significativo
 - **Este é parte do requisito (e) do roteiro**
 
-### 9.3 Interpretação dos Parâmetros
+### 10.3 Interpretação dos Parâmetros
 **O que fazer:**
 - Interpretar cada coeficiente no contexto do problema
 - Explicar o significado prático (não apenas estatístico)
@@ -393,7 +536,7 @@ Dados Brutos
 - Conecta estatística com realidade prática
 - **Este é o requisito (e) do roteiro**
 
-### 9.4 R² e Variância do Erro
+### 10.4 R² e Variância do Erro
 **O que fazer:**
 - Reportar R² e R² ajustado do modelo final
 - Calcular estimativa de σ² (variância do erro)
@@ -403,7 +546,7 @@ Dados Brutos
 - σ² quantifica variabilidade não explicada
 - **Este é o requisito (e) e (f) do roteiro**
 
-### 9.5 Testes de Significância
+### 10.5 Testes de Significância
 **O que fazer:**
 - Confirmar que teste F global é significativo
 - Confirmar que todos os coeficientes têm p < 0.05
@@ -414,17 +557,17 @@ Dados Brutos
 
 ---
 
-## 10. DIAGNÓSTICO DE RESÍDUOS
+## 11. DIAGNÓSTICO DE RESÍDUOS
 
 > 📓 **Referência**: `residual_analytics.ipynb` - análise gráfica completa e testes formais
 
-### 10.1 Por Que Fazer DEPOIS de Definir o Modelo Final?
+### 11.1 Por Que Fazer DEPOIS de Definir o Modelo Final?
 **Motivo:**
 - Resíduos dependem do modelo ajustado
 - Não faz sentido diagnosticar modelos intermediários
 - **Diagnóstico valida se o modelo final atende os pressupostos**
 
-### 10.2 Análise Gráfica
+### 11.2 Análise Gráfica
 
 #### Gráfico 1: Resíduos vs. Valores Ajustados
 **O que procurar:**
@@ -459,7 +602,7 @@ Dados Brutos
 **Por quê:**
 - Identifica observações que influenciam muito o ajuste
 
-### 10.3 Testes Formais
+### 11.3 Testes Formais
 
 #### Teste de Shapiro-Wilk (Normalidade)
 **O que fazer:**
@@ -489,7 +632,7 @@ Dados Brutos
 
 **Este é o requisito (g) do roteiro**
 
-### 10.4 Ações Corretivas (Se Pressupostos Falharem)
+### 11.4 Ações Corretivas (Se Pressupostos Falharem)
 **O que fazer:**
 - **Heterocedasticidade**: transformar Y (Box-Cox), usar MQP (Mínimos Quadrados Ponderados)
 - **Não-normalidade**: transformar Y, aumentar amostra, usar métodos robustos
@@ -502,13 +645,13 @@ Dados Brutos
 
 ---
 
-## 11. OBSERVAÇÕES INFLUENTES
+## 12. OBSERVAÇÕES INFLUENTES
 
 > 📓 **Referência**: Slides `T69_DeteccaoObservacoesInfluentes_alunos.pdf` (notebook a implementar)
 >
 > ⚠️ **Nota**: Este é o único tópico que ainda não tem notebook de referência implementado.
 
-### 11.1 Por Que Analisar Influentes?
+### 12.1 Por Que Analisar Influentes?
 **Motivo:**
 - Uma única observação atípica pode distorcer todo o modelo
 - Importante distinguir:
@@ -516,7 +659,7 @@ Dados Brutos
   - **Outlier em X**: valor de X extremo (leverage alto)
   - **Influente**: observação que muda muito o modelo se removida
 
-### 11.2 Medidas de Influência
+### 12.2 Medidas de Influência
 
 #### Distância de Cook
 **O que fazer:**
@@ -545,7 +688,7 @@ Dados Brutos
 - Mostra quais coeficientes são mais afetados
 - Mais específico que Cook
 
-### 11.3 Reajuste do Modelo
+### 12.3 Reajuste do Modelo
 **O que fazer:**
 - Remover observações identificadas como influentes
 - Reajustar o modelo final
@@ -555,7 +698,7 @@ Dados Brutos
 - Avaliar robustez do modelo
 - Decidir se influentes devem ser excluídos
 
-### 11.4 Decisão sobre Exclusão
+### 12.4 Decisão sobre Exclusão
 **Critérios:**
 - **Excluir se**: erro de medição, registro incorreto, observação anômala comprovada
 - **NÃO excluir se**: observação legítima, representa fenômeno real
@@ -569,11 +712,11 @@ Dados Brutos
 
 ---
 
-## 12. PREDIÇÃO
+## 13. PREDIÇÃO
 
 > 📓 **Referência**: `simple_linear_regression.ipynb` - seção final com IC e IP
 
-### 12.1 Escolha de Valores para Predição
+### 13.1 Escolha de Valores para Predição
 **O que fazer:**
 - Selecionar valores realistas para as variáveis X
 - **IMPORTANTE**: valores dentro do intervalo observado nos dados
@@ -582,7 +725,7 @@ Dados Brutos
 - Predição fora da faixa de dados = extrapolação = arriscado
 - Modelo pode não se comportar bem fora do domínio de treinamento
 
-### 12.2 Intervalos de Confiança para a Média
+### 13.2 Intervalos de Confiança para a Média
 **O que fazer:**
 - Calcular estimativa pontual de E(Y|X)
 - Calcular IC 95% para a resposta média
@@ -594,7 +737,7 @@ Dados Brutos
 - Quantifica incerteza sobre o valor esperado
 - Útil para tomada de decisão
 
-### 12.3 Intervalos de Predição para Valores Individuais
+### 13.3 Intervalos de Predição para Valores Individuais
 **O que fazer:**
 - Calcular IP 95% para uma nova observação individual
 
@@ -605,7 +748,7 @@ Dados Brutos
 **Interpretação:**
 - "Com 95% de confiança, uma nova observação com X = x₀ terá Y entre [c, d]"
 
-### 12.4 Visualização (Se Modelo Univariado)
+### 13.4 Visualização (Se Modelo Univariado)
 **O que fazer:**
 - Plotar dados originais
 - Plotar linha de regressão
@@ -620,30 +763,30 @@ Dados Brutos
 
 ---
 
-## 13. RESUMO E SÍNTESE FINAL
+## 14. RESUMO E SÍNTESE FINAL
 
-### 13.1 Modelo Final Completo
+### 14.1 Modelo Final Completo
 **O que incluir:**
 - Equação do modelo com coeficientes estimados
 - R² e R² ajustado
 - σ² (variância do erro)
 - Todas as variáveis incluídas e suas interpretações
 
-### 13.2 Principais Conclusões
+### 14.2 Principais Conclusões
 **O que reportar:**
 - Quais variáveis são mais importantes?
 - Qual o poder explicativo do modelo?
 - O modelo atende os pressupostos?
 - Existem limitações identificadas?
 
-### 13.3 Limitações
+### 14.3 Limitações
 **Exemplos:**
 - Tamanho de amostra pequeno
 - Variáveis importantes podem estar ausentes
 - Pressupostos parcialmente violados
 - Dados observacionais (não experimentais) = não estabelece causalidade
 
-### 13.4 Recomendações Futuras
+### 14.4 Recomendações Futuras
 **Exemplos:**
 - Coletar mais dados
 - Incluir outras variáveis explicativas
@@ -688,18 +831,19 @@ Dados Brutos
 |------------------|------------------------|--------|
 | **1. Preparação** | `simple_linear_regression.ipynb` | ✅ |
 | **2. Exploração** | `simple_linear_regression.ipynb` | ✅ |
-| **3. Correlação Linear** | `simple_linear_regression.ipynb` | ✅ |
-| **4. Modelo Inicial** | `multiple_linear_regression.ipynb` | ✅ |
-| **5. Multicolinearidade** | `multicollinearity.ipynb` | ✅ |
-| **6. Seleção de Variáveis** | `model_selection.ipynb` | ✅ |
-| **7. Falta de Ajuste** | `lack_of_fit_test.ipynb` | ✅ |
-| **8.1 Interações** | `interaction_between_variables.ipynb` | ✅ |
-| **8.2 Polinômios** | `polynomial_regression.ipynb` | ✅ |
-| **8.3 Transformações** | `transformations.ipynb` | ✅ |
-| **9. Modelo Final** | `multiple_linear_regression.ipynb` | ✅ |
-| **10. Diagnóstico** | `residual_analytics.ipynb` | ✅ |
-| **11. Influentes** | Slides `T69` | ⚠️ A implementar |
-| **12. Predição** | `simple_linear_regression.ipynb` | ✅ |
+| **3. Variáveis Categóricas** | `categorical_linear_regression.ipynb` | ✅ |
+| **4. Correlação Linear** | `simple_linear_regression.ipynb` | ✅ |
+| **5. Modelo Inicial** | `multiple_linear_regression.ipynb` | ✅ |
+| **6. Multicolinearidade** | `multicollinearity.ipynb` | ✅ |
+| **7. Seleção de Variáveis** | `model_selection.ipynb` | ✅ |
+| **8. Falta de Ajuste** | `lack_of_fit_test.ipynb` | ✅ |
+| **9.1 Interações** | `interaction_between_variables.ipynb` | ✅ |
+| **9.2 Polinômios** | `polynomial_regression.ipynb` | ✅ |
+| **9.3 Transformações** | `transformations.ipynb` | ✅ |
+| **10. Modelo Final** | `multiple_linear_regression.ipynb` | ✅ |
+| **11. Diagnóstico** | `residual_analytics.ipynb` | ✅ |
+| **12. Influentes** | Slides `T69` | ⚠️ A implementar |
+| **13. Predição** | `simple_linear_regression.ipynb` | ✅ |
 
 ### Notebooks do Curso (em ordem de complexidade)
 
