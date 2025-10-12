@@ -21,15 +21,21 @@ Dados Brutos
     ↓
 6. SELEÇÃO DE VARIÁVEIS (simplificar modelo)
     ↓
-7. MELHORIAS (interações, polinômios, transformações)
+7. FALTA DE AJUSTE (se houver réplicas)
     ↓
-8. MODELO FINAL (escolhido e interpretado)
+8. MODELO CANDIDATO (após seleção)
     ↓
-9. DIAGNÓSTICO (verificar pressupostos)
+9. DIAGNÓSTICO DOS RESÍDUOS (identificar violações de pressupostos)
     ↓
-10. INFLUENTES (observações problemáticas)
+10. MELHORIAS (corrigir problemas: transformações, polinômios, interações)
     ↓
-11. PREDIÇÃO (usar o modelo)
+11. MODELO FINAL (após correções)
+    ↓
+12. DIAGNÓSTICO FINAL (validar que correções funcionaram)
+    ↓
+13. INFLUENTES (observações problemáticas)
+    ↓
+14. PREDIÇÃO (usar o modelo)
 ```
 
 ---
@@ -275,11 +281,11 @@ Antes de prosseguir para correlações, verificar:
 
 ---
 
-## 4. MODELO INICIAL (Regressão Múltipla Completa)
+## 5. MODELO INICIAL (Regressão Múltipla Completa)
 
 > 📓 **Referência**: `multiple_linear_regression.ipynb` - ajuste do modelo completo
 
-### 4.1 Ajuste do Modelo com Todas as Variáveis
+### 5.1 Ajuste do Modelo com Todas as Variáveis
 **O que fazer:**
 - Ajustar modelo de regressão incluindo TODAS as variáveis explicativas disponíveis
 - Y ~ X₁ + X₂ + ... + Xₖ
@@ -289,7 +295,7 @@ Antes de prosseguir para correlações, verificar:
 - Ver o desempenho máximo possível com todas as informações
 - Identificar problemas que precisam ser resolvidos
 
-### 4.2 Análise dos Coeficientes
+### 5.2 Análise dos Coeficientes
 **O que fazer:**
 - Examinar os coeficientes β estimados
 - Ver os erros-padrão e p-valores de cada coeficiente
@@ -299,7 +305,7 @@ Antes de prosseguir para correlações, verificar:
 - Sinais dos coeficientes devem fazer sentido prático
 - Erros-padrão muito altos indicam instabilidade (possível multicolinearidade)
 
-### 4.3 R² e R² Ajustado
+### 5.3 R² e R² Ajustado
 **O que fazer:**
 - Registrar R² e R² ajustado do modelo completo
 
@@ -308,7 +314,7 @@ Antes de prosseguir para correlações, verificar:
 - R² ajustado penaliza modelos com muitas variáveis
 - Métrica fundamental para comparar modelos
 
-### 4.4 Estatística F Global (ANOVA)
+### 5.4 Estatística F Global (ANOVA)
 **O que fazer:**
 - Analisar o teste F da tabela ANOVA
 - Verificar se o p-valor é significativo
@@ -434,137 +440,53 @@ Antes de prosseguir para correlações, verificar:
 
 ---
 
-## 9. TERMOS ADICIONAIS (Melhorias do Modelo)
+## 9. MODELO CANDIDATO INICIAL
 
-> 📓 **Referências**:
-> - Interações: `interaction_between_variables.ipynb`
-> - Polinômios: `polynomial_regression.ipynb`
-> - Transformações: `transformations.ipynb`
+> 📓 **Referência**: `multiple_linear_regression.ipynb` - interpretação após seleção
 
-### 9.1 Investigação de Interações
-
-> 📓 `interaction_between_variables.ipynb` - modelos aditivos vs. multiplicativos
+### 9.1 Definição do Modelo Candidato
 **O que fazer:**
-- Criar termos de interação: X₁×X₂, X₁×X₃, etc.
-- Ajustar modelos com interações
-- Testar significância dos termos de interação
-
-**Quando considerar:**
-- Quando o efeito de X₁ sobre Y **depende** do valor de X₂
-- Exemplo: efeito de temperatura pode depender de umidade
+- Após seleção de variáveis e teste de falta de ajuste, definir o **modelo candidato inicial**
+- Este é o modelo com as variáveis selecionadas, sem melhorias ainda
+- Escrever equação: Y = β₀ + β₁X₁ + β₂X₂ + ... + ε
 
 **Por quê:**
-- Modelos aditivos assumem efeitos independentes
-- Interações capturam efeitos combinados
-- Teste F compara modelo aditivo vs. multiplicativo
-- Melhora ajuste quando efeitos não são independentes
+- Estabelecer ponto de partida claro para diagnóstico
+- Separar modelo "básico" das melhorias posteriores
+- **Este modelo será diagnosticado na próxima etapa**
 
-### 9.2 Investigação de Termos Polinomiais
-
-> 📓 `polynomial_regression.ipynb` - seleção de ordem polinomial e ponto ótimo
-
+### 9.2 Documentação Prévia
 **O que fazer:**
-- Criar termos quadráticos (X²), cúbicos (X³), etc.
-- Ajustar modelos polinomiais de diferentes ordens
-- Comparar usando AIC/BIC
-
-**Quando considerar:**
-- Quando scatter plot mostra curvatura (não é linear)
-- Quando resíduos mostram padrão sistemático
+- Registrar R² e R² ajustado
+- Registrar coeficientes e p-valores
+- Guardar para comparação com modelo final
 
 **Por quê:**
-- Relações reais nem sempre são lineares
-- Polinômios capturam curvatura
-- **Cuidado**: ordem muito alta causa overfitting
-
-### 9.3 Transformações de Variáveis
-
-> 📓 `transformations.ipynb` - Box-Cox e modelos intrinsecamente lineares
-
-**O que fazer:**
-- **Transformação de Y**: Box-Cox (encontra melhor potência)
-- **Transformação de X**: log, raiz quadrada, inverso
-
-**Quando considerar:**
-- Distribuição de Y é assimétrica
-- Relação Y vs X não é linear mas pode ser linearizada
-- Variância dos resíduos não é constante
-
-**Por quê fazer DEPOIS da seleção:**
-- Transformações mudam as relações entre variáveis
-- Melhor fazer em modelo já simplificado
-- **Modelos intrinsecamente lineares** (exponencial, potência) viram lineares após transformação
+- Comparar "antes" e "depois" das melhorias
+- Avaliar impacto das transformações/interações
 
 ---
 
-## 10. MODELO FINAL
-
-> 📓 **Referência**: `multiple_linear_regression.ipynb` - interpretação de coeficientes e R²
-
-### 10.1 Definição do Modelo Final
-**O que fazer:**
-- Escolher o modelo após todas as etapas anteriores
-- Escrever a equação completa do modelo
-
-**Por quê:**
-- Este é o modelo que será reportado no trabalho
-- Deve incluir: variáveis selecionadas + transformações + interações/polinômios (se significativos)
-
-### 10.2 Estimativas dos Coeficientes
-**O que fazer:**
-- Reportar todos os coeficientes β com seus valores
-- Calcular intervalos de confiança 95% para cada β
-
-**Por quê:**
-- Intervalos mostram a incerteza das estimativas
-- Se IC não inclui zero, coeficiente é significativo
-- Comunica precisão das estimativas
-
-### 10.3 Interpretação dos Parâmetros
-**O que fazer:**
-- Interpretar cada coeficiente no contexto do problema
-- Explicar o significado prático (não apenas estatístico)
-
-**Exemplo:**
-- β₁ = 2.5 → "Cada unidade adicional de X₁ aumenta Y em 2.5 unidades, mantendo outras variáveis constantes"
-
-**Por quê:**
-- Interpretação é essencial para comunicar resultados
-- Conecta estatística com realidade prática
-- Dá significado aos números
-
-### 10.4 R² e Variância do Erro
-**O que fazer:**
-- Reportar R² e R² ajustado do modelo final
-- Calcular estimativa de σ² (variância do erro)
-
-**Por quê:**
-- R² indica poder explicativo do modelo
-- σ² quantifica variabilidade não explicada
-- Métricas essenciais para avaliar qualidade do ajuste
-
-### 10.5 Testes de Significância
-**O que fazer:**
-- Confirmar que teste F global é significativo
-- Confirmar que todos os coeficientes têm p < 0.05
-
-**Por quê:**
-- Validação final do modelo
-- Garantir que nenhuma variável irrelevante permaneceu
-
----
-
-## 11. DIAGNÓSTICO DE RESÍDUOS
+## 10. DIAGNÓSTICO DOS RESÍDUOS (Primeira Análise)
 
 > 📓 **Referência**: `residual_analytics.ipynb` - análise gráfica completa e testes formais
 
-### 11.1 Por Que Fazer DEPOIS de Definir o Modelo Final?
-**Motivo:**
-- Resíduos dependem do modelo ajustado
-- Não faz sentido diagnosticar modelos intermediários
-- **Diagnóstico valida se o modelo final atende os pressupostos**
+### 10.1 Por Que Fazer ANTES das Melhorias?
 
-### 11.2 Análise Gráfica
+**Motivo ESSENCIAL:**
+- **Diagnóstico identifica quais pressupostos estão violados**
+- **Melhorias (transformações, polinômios, interações) são usadas para CORRIGIR essas violações**
+- **Ordem correta:** Diagnosticar → Identificar problemas → Aplicar correções → Diagnosticar novamente
+
+**Confirmado nos slides T65 (Transformações) - página 2 "Mapa do Caminho":**
+```
+Análise de Resíduos → Remédios para:
+  - Não-normalidade (transformações)
+  - Heterocedasticidade (transformações)
+  - Não-linearidade (polinômios, transformações)
+```
+
+### 10.2 Análise Gráfica
 
 #### Gráfico 1: Resíduos vs. Valores Ajustados
 **O que procurar:**
@@ -594,12 +516,12 @@ Antes de prosseguir para correlações, verificar:
 #### Gráfico 4: Resíduos vs. Leverage
 **O que procurar:**
 - Pontos dentro da área normal → ✅ OK
-- Pontos fora (alta distância de Cook) → ❌ Influentes
+- Pontos fora (alta distância de Cook) → ❌ Possíveis influentes (analisar depois)
 
 **Por quê:**
-- Identifica observações que influenciam muito o ajuste
+- Identifica observações que podem influenciar muito o ajuste
 
-### 11.3 Testes Formais
+### 10.3 Testes Formais
 
 #### Teste de Shapiro-Wilk (Normalidade)
 **O que fazer:**
@@ -610,6 +532,9 @@ Antes de prosseguir para correlações, verificar:
 - Complementa análise visual do Q-Q plot
 - Importante para validade dos intervalos de confiança
 
+**Se falhar:**
+- Considerar transformação de Y (Box-Cox) na próxima etapa
+
 #### Teste de Breusch-Pagan (Homocedasticidade)
 **O que fazer:**
 - H₀: variância dos resíduos é constante
@@ -617,6 +542,9 @@ Antes de prosseguir para correlações, verificar:
 
 **Por quê:**
 - Heterocedasticidade invalida erros-padrão (inferência fica errada)
+
+**Se falhar:**
+- Considerar transformação de Y ou MQP na próxima etapa
 
 #### Teste de Durbin-Watson (Independência)
 **O que fazer:**
@@ -627,26 +555,231 @@ Antes de prosseguir para correlações, verificar:
 - Importante se dados têm ordem temporal/espacial
 - Autocorrelação invalida testes de significância
 
-### 11.4 Ações Corretivas (Se Pressupostos Falharem)
+### 10.4 Resumo Diagnóstico
 **O que fazer:**
-- **Heterocedasticidade**: transformar Y (Box-Cox), usar MQP (Mínimos Quadrados Ponderados)
-- **Não-normalidade**: transformar Y, aumentar amostra, usar métodos robustos
-- **Não-linearidade**: adicionar termos polinomiais, transformar variáveis
-- **Dependência**: modelar estrutura de correlação (séries temporais)
+- Listar pressupostos atendidos ✅
+- Listar pressupostos violados ❌
+- **Planejar correções para a próxima etapa**
 
-**Por quê:**
-- Violações graves comprometem validade das conclusões
-- Sempre testar se as correções propostas foram efetivas
+**Exemplo:**
+- ✅ Linearidade: OK
+- ❌ Heterocedasticidade detectada → Ação: testar Box-Cox
+- ❌ Não-normalidade leve → Ação: verificar se Box-Cox resolve
+- ✅ Independência: OK
 
 ---
 
-## 12. OBSERVAÇÕES INFLUENTES
+## 11. MELHORIAS DO MODELO (Correções)
+
+> 📓 **Referências**:
+> - Transformações: `transformations.ipynb` (Box-Cox, intrinsicamente lineares)
+> - Polinômios: `polynomial_regression.ipynb` (curvatura)
+> - Interações: `interaction_between_variables.ipynb` (efeitos combinados)
+
+### 11.1 Por Que Esta Ordem?
+
+**Lógica CORRETA (validada nos slides):**
+1. **Diagnóstico identifica problemas** (etapa 10)
+2. **Melhorias corrigem problemas** (etapa 11 - aqui!)
+3. **Diagnóstico final valida correções** (etapa 12)
+
+### 11.2 Transformações de Variáveis
+
+> 📓 `transformations.ipynb` - Box-Cox e modelos intrinsicamente lineares
+
+**Quando aplicar:**
+- ❌ **Heterocedasticidade detectada** → Transformar Y
+- ❌ **Não-normalidade dos resíduos** → Transformar Y
+- ❌ **Relação não-linear** → Transformar X ou Y
+
+#### Transformação de Y (Box-Cox)
+**O que fazer:**
+- Usar método Box-Cox para encontrar melhor potência λ
+- λ = 1: sem transformação
+- λ = 0.5: raiz quadrada
+- λ = 0: logaritmo
+- λ = -1: inverso
+
+**Por quê:**
+- Corrige simultaneamente heterocedasticidade e não-normalidade
+- Método objetivo (encontra λ ótimo automaticamente)
+
+#### Modelos Intrinsecamente Lineares
+**O que fazer:**
+- **Exponencial**: Y = β₀e^(β₁X) → ln(Y) = ln(β₀) + β₁X
+- **Potência**: Y = β₀X^β₁ → ln(Y) = ln(β₀) + β₁ln(X)
+
+**Quando usar:**
+- Conhecimento prévio do fenômeno
+- Scatter plot sugere padrão exponencial/potência
+
+### 11.3 Termos Polinomiais
+
+> 📓 `polynomial_regression.ipynb` - seleção de ordem polinomial e ponto ótimo
+
+**Quando aplicar:**
+- ❌ **Curvatura detectada** no gráfico resíduos vs. ajustados
+- ❌ **Scatter plot Y vs X mostra padrão não-linear**
+
+**O que fazer:**
+- Criar termos quadráticos (X²), cúbicos (X³), etc.
+- Ajustar modelos polinomiais de diferentes ordens
+- Comparar usando AIC/BIC
+- **Escolher menor ordem que resolve o problema**
+
+**Por quê:**
+- Relações reais nem sempre são lineares
+- Polinômios capturam curvatura
+- **Cuidado**: ordem muito alta causa overfitting
+
+### 11.4 Termos de Interação
+
+> 📓 `interaction_between_variables.ipynb` - modelos aditivos vs. multiplicativos
+
+**Quando aplicar:**
+- Suspeita de que efeito de X₁ **depende** do valor de X₂
+- Exemplo: efeito de temperatura pode depender de umidade
+- Interação entre variável contínua e dummy (efeito varia por categoria)
+
+**O que fazer:**
+- Criar termos de interação: X₁×X₂, X₁×X₃, etc.
+- Ajustar modelos com interações
+- Testar significância dos termos de interação (teste F)
+
+**Por quê:**
+- Modelos aditivos assumem efeitos independentes
+- Interações capturam efeitos combinados
+- Melhora ajuste quando efeitos não são independentes
+
+### 11.5 Estratégia de Aplicação
+
+**Ordem recomendada de tentativas:**
+1. **Primeiro**: Transformações (se heterocedasticidade ou não-normalidade)
+2. **Segundo**: Polinômios (se curvatura persistir)
+3. **Terceiro**: Interações (se há razão teórica ou empírica)
+
+**Por quê:**
+- Transformações geralmente resolvem múltiplos problemas de uma vez
+- Polinômios antes de interações (mais simples)
+- **Sempre verificar se melhoria é significativa (teste F, AIC/BIC)**
+
+### 11.6 Comparação de Modelos
+
+**O que fazer:**
+- Comparar modelo candidato (etapa 9) com modelos melhorados
+- Usar critérios: AIC, BIC, R² ajustado, teste F
+- **Escolher modelo que melhor equilibra ajuste e parcimônia**
+
+**Por quê:**
+- Nem toda "melhoria" é realmente melhor
+- Evitar overfitting
+- Parcimônia: modelos mais simples generalizam melhor
+
+---
+
+## 12. MODELO FINAL
+
+> 📓 **Referência**: `multiple_linear_regression.ipynb` - interpretação de coeficientes e R²
+
+### 12.1 Definição do Modelo Final
+**O que fazer:**
+- Escolher o modelo após todas as melhorias e comparações
+- Escrever a equação completa do modelo
+- **Este é o modelo definitivo que será reportado**
+
+**Por quê:**
+- Deve incluir: variáveis selecionadas + transformações + interações/polinômios (se significativos)
+- Representa o melhor equilíbrio entre ajuste, parcimônia e pressupostos atendidos
+
+### 12.2 Estimativas dos Coeficientes
+**O que fazer:**
+- Reportar todos os coeficientes β com seus valores
+- Calcular intervalos de confiança 95% para cada β
+
+**Por quê:**
+- Intervalos mostram a incerteza das estimativas
+- Se IC não inclui zero, coeficiente é significativo
+- Comunica precisão das estimativas
+
+### 12.3 Interpretação dos Parâmetros
+**O que fazer:**
+- Interpretar cada coeficiente no contexto do problema
+- Explicar o significado prático (não apenas estatístico)
+- **Atenção**: Se houve transformações, interpretar na escala transformada
+
+**Exemplo (sem transformação):**
+- β₁ = 2.5 → "Cada unidade adicional de X₁ aumenta Y em 2.5 unidades, mantendo outras variáveis constantes"
+
+**Exemplo (com ln(Y)):**
+- β₁ = 0.05 → "Cada unidade adicional de X₁ aumenta Y em aproximadamente 5%, mantendo outras variáveis constantes"
+
+**Por quê:**
+- Interpretação é essencial para comunicar resultados
+- Conecta estatística com realidade prática
+
+### 12.4 R² e Variância do Erro
+**O que fazer:**
+- Reportar R² e R² ajustado do modelo final
+- Calcular estimativa de σ² (variância do erro)
+
+**Por quê:**
+- R² indica poder explicativo do modelo
+- σ² quantifica variabilidade não explicada
+- Métricas essenciais para avaliar qualidade do ajuste
+
+### 12.5 Testes de Significância
+**O que fazer:**
+- Confirmar que teste F global é significativo
+- Confirmar que todos os coeficientes têm p < 0.05
+
+**Por quê:**
+- Validação final do modelo
+- Garantir que nenhuma variável irrelevante permaneceu
+
+---
+
+## 13. DIAGNÓSTICO FINAL (Validação)
+
+> 📓 **Referência**: `residual_analytics.ipynb` - mesmos testes aplicados ao modelo final
+
+### 13.1 Por Que Diagnosticar Novamente?
+
+**Motivo:**
+- **Verificar se as melhorias aplicadas REALMENTE resolveram os problemas**
+- Transformações/polinômios alteram os resíduos
+- **Diagnóstico final valida que pressupostos agora estão atendidos**
+
+### 13.2 Repetir Análise Gráfica
+**O que fazer:**
+- Gráficos de resíduos do **modelo final** (não do candidato!)
+- Comparar com diagnóstico inicial (etapa 10)
+
+**O que esperar:**
+- ✅ Problemas identificados devem estar corrigidos
+- Se persistirem, considerar outras abordagens
+
+### 13.3 Repetir Testes Formais
+**O que fazer:**
+- Shapiro-Wilk, Breusch-Pagan, Durbin-Watson no modelo final
+
+**Interpretação:**
+- ✅ P-valores > 0.05 → Pressupostos atendidos!
+- ❌ P-valores < 0.05 → Problema persiste (documentar como limitação)
+
+### 13.4 Decisão Final
+**O que fazer:**
+- Se pressupostos OK → Modelo aprovado ✅
+- Se pressupostos ainda violados → Documentar limitação, considerar métodos alternativos (MQP, regressão robusta)
+
+---
+
+## 14. OBSERVAÇÕES INFLUENTES
 
 > 📓 **Referência**: Slides `T69_DeteccaoObservacoesInfluentes_alunos.pdf` (notebook a implementar)
 >
 > ⚠️ **Nota**: Este é o único tópico que ainda não tem notebook de referência implementado.
 
-### 12.1 Por Que Analisar Influentes?
+### 14.1 Por Que Analisar Influentes?
 **Motivo:**
 - Uma única observação atípica pode distorcer todo o modelo
 - Importante distinguir:
@@ -654,7 +787,7 @@ Antes de prosseguir para correlações, verificar:
   - **Outlier em X**: valor de X extremo (leverage alto)
   - **Influente**: observação que muda muito o modelo se removida
 
-### 12.2 Medidas de Influência
+### 14.2 Medidas de Influência
 
 #### Distância de Cook
 **O que fazer:**
@@ -683,7 +816,7 @@ Antes de prosseguir para correlações, verificar:
 - Mostra quais coeficientes são mais afetados
 - Mais específico que Cook
 
-### 12.3 Reajuste do Modelo
+### 14.3 Reajuste do Modelo
 **O que fazer:**
 - Remover observações identificadas como influentes
 - Reajustar o modelo final
@@ -693,7 +826,7 @@ Antes de prosseguir para correlações, verificar:
 - Avaliar robustez do modelo
 - Decidir se influentes devem ser excluídos
 
-### 12.4 Decisão sobre Exclusão
+### 14.4 Decisão sobre Exclusão
 **Critérios:**
 - **Excluir se**: erro de medição, registro incorreto, observação anômala comprovada
 - **NÃO excluir se**: observação legítima, representa fenômeno real
@@ -705,11 +838,11 @@ Antes de prosseguir para correlações, verificar:
 
 ---
 
-## 13. PREDIÇÃO
+## 15. PREDIÇÃO
 
 > 📓 **Referência**: `simple_linear_regression.ipynb` - seção final com IC e IP
 
-### 13.1 Escolha de Valores para Predição
+### 15.1 Escolha de Valores para Predição
 **O que fazer:**
 - Selecionar valores realistas para as variáveis X
 - **IMPORTANTE**: valores dentro do intervalo observado nos dados
@@ -718,7 +851,7 @@ Antes de prosseguir para correlações, verificar:
 - Predição fora da faixa de dados = extrapolação = arriscado
 - Modelo pode não se comportar bem fora do domínio de treinamento
 
-### 13.2 Intervalos de Confiança para a Média
+### 15.2 Intervalos de Confiança para a Média
 **O que fazer:**
 - Calcular estimativa pontual de E(Y|X)
 - Calcular IC 95% para a resposta média
@@ -730,7 +863,7 @@ Antes de prosseguir para correlações, verificar:
 - Quantifica incerteza sobre o valor esperado
 - Útil para tomada de decisão
 
-### 13.3 Intervalos de Predição para Valores Individuais
+### 15.3 Intervalos de Predição para Valores Individuais
 **O que fazer:**
 - Calcular IP 95% para uma nova observação individual
 
@@ -741,7 +874,7 @@ Antes de prosseguir para correlações, verificar:
 **Interpretação:**
 - "Com 95% de confiança, uma nova observação com X = x₀ terá Y entre [c, d]"
 
-### 13.4 Visualização (Se Modelo Univariado)
+### 15.4 Visualização (Se Modelo Univariado)
 **O que fazer:**
 - Plotar dados originais
 - Plotar linha de regressão
@@ -754,30 +887,30 @@ Antes de prosseguir para correlações, verificar:
 
 ---
 
-## 14. RESUMO E SÍNTESE FINAL
+## 16. RESUMO E SÍNTESE FINAL
 
-### 14.1 Modelo Final Completo
+### 16.1 Modelo Final Completo
 **O que incluir:**
 - Equação do modelo com coeficientes estimados
 - R² e R² ajustado
 - σ² (variância do erro)
 - Todas as variáveis incluídas e suas interpretações
 
-### 14.2 Principais Conclusões
+### 16.2 Principais Conclusões
 **O que reportar:**
 - Quais variáveis são mais importantes?
 - Qual o poder explicativo do modelo?
 - O modelo atende os pressupostos?
 - Existem limitações identificadas?
 
-### 14.3 Limitações
+### 16.3 Limitações
 **Exemplos:**
 - Tamanho de amostra pequeno
 - Variáveis importantes podem estar ausentes
 - Pressupostos parcialmente violados
 - Dados observacionais (não experimentais) = não estabelece causalidade
 
-### 14.4 Recomendações Futuras
+### 16.4 Recomendações Futuras
 **Exemplos:**
 - Coletar mais dados
 - Incluir outras variáveis explicativas
@@ -788,20 +921,22 @@ Antes de prosseguir para correlações, verificar:
 
 ## 🎯 CHECKLIST DE ANÁLISE COMPLETA
 
-### Etapas Essenciais
-- [ ] **Preparação**: Dados carregados, limpos e formatados corretamente
-- [ ] **Exploração**: Estatísticas descritivas e visualizações iniciais realizadas
-- [ ] **Categóricas**: Variáveis categóricas transformadas em dummies (se aplicável)
-- [ ] **Correlações**: Matriz de correlação calculada e analisada
-- [ ] **Modelo Inicial**: Modelo com todas variáveis ajustado e avaliado
-- [ ] **Multicolinearidade**: VIF calculado e problemas resolvidos
-- [ ] **Seleção**: Método de seleção aplicado e modelo reduzido escolhido
-- [ ] **Falta de Ajuste**: Teste realizado (se houver réplicas)
-- [ ] **Melhorias**: Interações, polinômios ou transformações investigadas
-- [ ] **Modelo Final**: Modelo definitivo escolhido e documentado
-- [ ] **Diagnóstico**: Pressupostos verificados (gráficos + testes)
-- [ ] **Influentes**: Observações problemáticas identificadas e tratadas
-- [ ] **Predição**: Intervalos de confiança e predição calculados
+### Etapas Essenciais (Ordem Correta!)
+- [ ] **1. Preparação**: Dados carregados, limpos e formatados corretamente
+- [ ] **2. Exploração**: Estatísticas descritivas e visualizações iniciais realizadas
+- [ ] **3. Categóricas**: Variáveis categóricas transformadas em dummies (se aplicável)
+- [ ] **4. Correlações**: Matriz de correlação calculada e analisada
+- [ ] **5. Modelo Inicial**: Modelo com todas variáveis ajustado e avaliado
+- [ ] **6. Multicolinearidade**: VIF calculado e problemas resolvidos
+- [ ] **7. Seleção**: Método de seleção aplicado e modelo reduzido escolhido
+- [ ] **8. Falta de Ajuste**: Teste realizado (se houver réplicas)
+- [ ] **9. Modelo Candidato**: Modelo inicial após seleção documentado
+- [ ] **10. Diagnóstico Inicial**: Pressupostos verificados no modelo candidato (gráficos + testes)
+- [ ] **11. Melhorias**: Transformações, polinômios ou interações aplicadas para corrigir problemas
+- [ ] **12. Modelo Final**: Modelo definitivo após correções escolhido e documentado
+- [ ] **13. Diagnóstico Final**: Validar que pressupostos agora estão atendidos
+- [ ] **14. Influentes**: Observações problemáticas identificadas e tratadas
+- [ ] **15. Predição**: Intervalos de confiança e predição calculados
 
 ### Documentação e Comunicação
 - [ ] Equação do modelo final clara e completa
@@ -825,13 +960,15 @@ Antes de prosseguir para correlações, verificar:
 | **6. Multicolinearidade** | `multicollinearity.ipynb` | ✅ |
 | **7. Seleção de Variáveis** | `model_selection.ipynb` | ✅ |
 | **8. Falta de Ajuste** | `lack_of_fit_test.ipynb` | ✅ |
-| **9.1 Interações** | `interaction_between_variables.ipynb` | ✅ |
-| **9.2 Polinômios** | `polynomial_regression.ipynb` | ✅ |
-| **9.3 Transformações** | `transformations.ipynb` | ✅ |
-| **10. Modelo Final** | `multiple_linear_regression.ipynb` | ✅ |
-| **11. Diagnóstico** | `residual_analytics.ipynb` | ✅ |
-| **12. Influentes** | Slides `T69` | ⚠️ A implementar |
-| **13. Predição** | `simple_linear_regression.ipynb` | ✅ |
+| **9. Modelo Candidato** | `multiple_linear_regression.ipynb` | ✅ |
+| **10. Diagnóstico Inicial** | `residual_analytics.ipynb` | ✅ |
+| **11.1 Transformações** | `transformations.ipynb` | ✅ |
+| **11.2 Polinômios** | `polynomial_regression.ipynb` | ✅ |
+| **11.3 Interações** | `interaction_between_variables.ipynb` | ✅ |
+| **12. Modelo Final** | `multiple_linear_regression.ipynb` | ✅ |
+| **13. Diagnóstico Final** | `residual_analytics.ipynb` | ✅ |
+| **14. Influentes** | Slides `T69` | ⚠️ A implementar |
+| **15. Predição** | `simple_linear_regression.ipynb` | ✅ |
 
 ### Notebooks do Curso (em ordem de complexidade)
 
@@ -857,7 +994,9 @@ Antes de prosseguir para correlações, verificar:
 
 ### Ordem Lógica é Fundamental
 - Cada etapa prepara a próxima
-- Não pular etapas (exemplo: não fazer diagnóstico antes de selecionar variáveis)
+- **CRUCIAL**: Diagnóstico ANTES de melhorias (não o contrário!)
+  - Diagnóstico identifica problemas → Melhorias corrigem problemas → Diagnóstico valida correções
+- Não pular etapas
 - Documentar decisões tomadas em cada passo
 
 ### Interpretação > Matemática
