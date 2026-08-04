@@ -23,8 +23,8 @@ jupyter lab
 ## Project Structure
 
 - **Notebooks**: Primary development happens in Jupyter notebooks
-  - `simple_linear_regression.ipynb` - Complete implementation of simple linear regression with theory and practice
-  - `multiple_linear_regression.ipynb` - Multiple linear regression implementation
+- **Learnings**: All the theory and concepts learned in the courses, folders by content (like "linear regression" have notebooks with theory, code, interpretation, math context)
+- **Analytcs**: Folder `analytics/` have the notebooks with the analysis of the datasets, thats is a real analysis of same content, the database analised define notebook name
 - **Data**: CSV datasets stored in `databases/` directory
 - **Environment**: `environment.yml` defines the complete conda environment with all dependencies
 
@@ -46,7 +46,7 @@ When working with CSV data in this project:
 ## Statistical Analysis Workflow
 
 The notebooks follow a structured approach for regression analysis:
-1. **Data exploration** - Load, clean, and describe the dataset
+1. **Data exploration** - Load, clean, and describe the dataset with EDA
 2. **Variable selection** - Use Pearson correlation and significance testing
 3. **Model estimation** - Calculate regression parameters (β₀, β₁)
 4. **Model validation** - R², F-statistics, parameter significance tests
